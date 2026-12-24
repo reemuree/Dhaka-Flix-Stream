@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dhaka Flix Hub</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23f59e0b'/><path d='M24 18l24 14-24 14V18z' fill='%230a0c10'/></svg>">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="#/"><span class="mark">▶</span>Dhaka <b>Flix Hub</b></a>
+  <nav class="nav" id="main-nav"></nav>
+  <div class="spacer"></div>
+  <form id="search-form" class="search"><input id="search-input" placeholder="Search movies and series…" autocomplete="off"></form>
+  <div id="auth-area" class="row"></div>
+</header>
+<nav class="catstrip" id="category-strip" aria-label="Categories"></nav>
+<main id="app" class="wrap"><div class="loading">Loading catalog…</div></main>
+<footer class="footer">Dhaka Flix Hub · Local access is free on supported networks · Remote access requires administrator activation</footer>
+<div id="toast" class="toast hidden"></div>
+<script src="/app.js"></script>
+</body>
+</html>

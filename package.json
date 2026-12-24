@@ -1,0 +1,14 @@
+{
+  "name": "dhaka-flix-hub",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Dhaka Flix Hub with SQLite accounts, manual remote activation, token controls and VLC playlists.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/smoke.mjs"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}

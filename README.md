@@ -1,128 +1,140 @@
-# 🎬 DhakaFlix Hub  — Stremio Addon & Web Media Portal
+# Dhaka Flix Hub V4
 
-A self-hosted **Stremio Addon** and **Web Media Hub** built for DhakaFlix (BDIX), featuring an automated Python catalog indexer, SQLite (WAL) database, token-based user authentication, custom playlists, and a full Admin Dashboard.
+A lightweight Dhaka Flix catalog for an ISP server that can reach the DhakaFlix local servers. The interface copy is professional English throughout.
 
+## What changed in V4 (bug fixes only, no design changes)
 
+- **Windows Python detection:** auto-refresh now probes `python3` and `python` with `--version` and uses the first real Python 3. The Microsoft Store `python3` stub no longer blocks a working `python` install, which previously made every refresh fail on typical Windows PCs.
+- **Gentler crawler:** episode indexing uses 3 parallel requests instead of 12, both crawlers stop early when a DhakaFlix host looks unreachable instead of retrying thousands of folders/shows, and a refresh is stopped after 90 minutes.
+- **Partial crawls are rejected:** if a crawl returns far fewer titles than the live catalog (under 90% overall, or a category under 85%), the previous catalog keeps serving and the error is shown in the admin dashboard. For a genuine large removal upstream, restart with `CATALOG_ALLOW_SHRINK=1` and refresh again.
+- **Startup crawl throttle:** the bundled catalog is stale, so one crawl runs shortly after the first start. If it fails, restarting no longer re-runs a full crawl every time; auto-retry happens at most once an hour. **Refresh Catalog Now** always runs immediately.
+- **Restart stream limit:** stream sessions left open by a stopped server (for example Ctrl+C in VS Code) are closed on startup, so they no longer block a user's stream limit for hours.
+- **Password-change gate:** until the default administrator password is changed, the admin gets no token, overall playlists and remote streams stay blocked, and the site returns to the Change Password page even after a reload.
+- **Token disable:** disabling a token now stops remote playlists/streams for the administrator account too, not only regular users.
+- **Poster fallback:** titles with apostrophes (for example "Ocean's Eleven") now show the title fallback correctly when a poster cannot load; search pagination with apostrophes also works.
+- **Port in use:** starting a second copy prints a clear message instead of a stack trace.
 
----
+## Upgrading from V3
 
-## ✨ Key Features
+Keep your existing `db` folder: copy it from the V3 folder into this V4 folder before starting, so the administrator password, users, and tokens are preserved. Without it, V4 starts fresh with the default administrator login. Keeping the V3 `data` folder is optional; V4 ships the same bundled catalog and auto-refresh will update it.
 
-- **🔌 Stremio Addon Integration:** Stream movies and TV series directly in Stremio using personalized user manifest tokens.
-- **🤖 Automated Catalog Crawler:** Built-in Python scripts (`update-catalog.py` & `index-episodes.py`) to periodically scrape, index, and update movies and series episodes automatically.
-- **⚡ Fast SQLite (WAL) Storage:** Lightweight, zero-config SQLite database running in Write-Ahead Logging (WAL) mode for high concurrency.
-- **🔐 User & Token Management:** Built-in registration, login, user dashboard, and admin-controlled access tokens.
-- **📂 Playlists & Admin Panel:** Manage overall playlists, monitor system health, trigger manual catalog refreshes, and control user permissions from a clean web UI.
-- **🐳 Docker Ready:** Includes `Dockerfile` and `docker-compose.yml` for one-command deployment.
+## Access model
 
----
+- **Local guest/account access:** If the visitor's own network can reach DhakaFlix, catalog access and single-title playlists are free. Playlist entries point directly to the local DhakaFlix server, so video does not pass through this app.
+- **No local access:** If DhakaFlix cannot be reached from the visitor's device, the site shows: “DhakaFlix is not available on your network.”
+- **Remote access:** Account creation alone does not enable remote access. The administrator manually activates a user's subscription, expiry period, and concurrent stream limit.
+- **Tokens:** The administrator can disable, enable, or regenerate any user token. Disabling a token immediately blocks remote playlists and stops active proxy streams, including for the administrator account itself. Free local access remains unchanged.
+- **Playlists:** Regular users can access single-movie, single-series, season, and single-episode playlists only. Overall all-movie, all-series, and category M3U playlists are administrator-only.
+- **Playback:** Playlists open in VLC. There is no browser player and no transcoding, so CPU and RAM use stay low. Remote proxy playback uses the ISP server's outbound bandwidth.
 
-## 🛠️ Tech Stack
+## Database
 
-- **Backend:** Node.js (`server.js`)
-- **Crawler / Indexer:** Python 3 (`update-catalog.py`, `index-episodes.py`)
-- **Database:** SQLite3 (WAL Mode)
-- **Frontend:** Vanilla HTML5, CSS3, JavaScript (`public/`)
-- **Deployment:** Docker & Docker Compose
-
----
-
-## 🚀 Getting Started
-
-### Option 1: Run with Docker (Recommended)
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/<your-username>/dhaka-flix-hub.git
-   cd dhaka-flix-hub
-   ```
-
-2. **Configure environment variables:**
-   ```bash
-   cp .env.example .env
-   ```
-   Edit `.env` to customize your port, admin credentials, and refresh intervals.
-
-3. **Start the container:**
-   ```bash
-   docker compose up -d --build
-   ```
-
-The web portal will be available at `http://localhost:3000` (or the port configured in your `.env`).
-
----
-
-### Option 2: Run Locally (Node.js + Python)
-
-#### Prerequisites
-- **Node.js** (v18+ recommended)
-- **Python 3.8+** (Ensure `python` / `python3` is added to your system `PATH`)
-
-#### Installation Steps
-
-1. **Install Node.js dependencies:**
-   ```bash
-   npm install
-   ```
-
-2. **Set up environment variables:**
-   ```bash
-   cp .env.example .env
-   ```
-
-3. **Run initial catalog crawl (Optional):**
-   ```bash
-   python update-catalog.py
-   ```
-
-4. **Start the server:**
-   ```bash
-   npm start
-   ```
-
----
-
-## ⚙️ Environment Configuration (`.env`)
-
-| Variable | Description | Default |
-| :--- | :--- | :--- |
-| `PORT` | Port where the web server and Stremio addon run | `3000` |
-| `CATALOG_REFRESH_HOURS` | Auto-refresh interval in hours (`0` to disable) | `6` |
-| `CATALOG_REFRESH_ON_START` | Set to `1` to force a catalog crawl on server startup | `0` |
-
-> **Note for Windows Users:** If background auto-refresh fails with exit code `9009`, disable Windows' built-in Python aliases under **Settings > Apps > Advanced app settings > App execution aliases** (`python.exe` and `python3.exe`) and ensure Python is properly installed in `PATH`.
-
----
-
-## 📸 Screenshots
-
-| User Dashboard | Admin Dashboard |
-| :---: | :---: |
-| ![User Dashboard](screenshots/06-user-dashboard.png) | ![Admin Dashboard](screenshots/07-admin-dashboard.png) |
-
-| Movie Details | Series & Episodes |
-| :---: | :---: |
-| ![Movie View](screenshots/04-movie.png) | ![Series View](screenshots/05-series.png) |
-
----
-
-## 📁 Project Structure
+SQLite is used for users, subscriptions, tokens, sessions, stream sessions, settings, and administrator logs. The database runs in WAL mode and is stored at:
 
 ```text
-├── db/                     # SQLite database files (app.db, WAL/SHM)
-├── public/                 # Frontend web UI (index.html, app.js, styles.css)
-├── screenshots/            # UI preview screenshots
-├── tests/                  # Automated smoke tests (smoke.mjs)
-├── server.js               # Main Node.js server & Stremio addon endpoints
-├── update-catalog.py       # Python script to crawl and update movie/series catalog
-├── index-episodes.py       # Python script for indexing TV series episodes
-├── Dockerfile              # Docker image definition
-├── docker-compose.yml      # Docker Compose service configuration
-└── .env.example            # Sample environment configuration
+/app/db/app.db
 ```
 
----
+Docker Compose mounts `./db` to `/app/db`, so accounts and tokens survive container rebuilds.
 
-## ⚠️ Disclaimer
+## Run with Docker Compose / CasaOS
 
-This project is intended for personal, educational, and local BDIX network use only. It does not host any media files; it only indexes publicly accessible directory listings on your local ISP network.
+```bash
+cp .env.example .env
+# Edit .env if needed.
+docker compose up -d --build
+```
+
+Open:
+
+```text
+http://SERVER-IP:8080
+```
+
+Default first-run administrator login, only when `ADMIN_PASSWORD` is blank:
+
+```text
+Username: admin
+Password: admin12345
+```
+
+The administrator must change this password immediately after the first sign-in. A stronger option is to set `ADMIN_PASSWORD` in `.env` before the first start.
+
+For CasaOS, import `docker-compose.yml` as a custom app and keep the `./db:/app/db` and `./data:/app/data` volume mappings.
+
+## Tunnel / public domain
+
+Expose only port `8080` through your reverse proxy or tunnel. Do not expose the CasaOS administration panel publicly.
+
+After the domain works, set:
+
+```env
+PUBLIC_BASE_URL=https://flix.example.com
+TRUST_PROXY=1
+```
+
+Then restart:
+
+```bash
+docker compose up -d
+```
+
+`PUBLIC_BASE_URL` makes copied playlist and proxy URLs use the public domain. `TRUST_PROXY=1` should be used only behind your own trusted reverse proxy or tunnel.
+
+Important: if the public site is served over HTTPS, browsers may block the HTTP DhakaFlix reachability probe as mixed content. In that case local direct mode may not be detected in the browser even on a supported network. The downloaded local playlist still contains direct links for VLC, and approved remote users can use proxy playlists. For the smoothest local guest experience, also provide the hub over HTTP on the local network.
+
+## Catalog updates (auto-fetch)
+
+New DhakaFlix uploads are fetched automatically. The server re-runs the
+crawler (`update-catalog.py`, then `index-episodes.py` for episodes) every
+`CATALOG_REFRESH_HOURS` hours (default **6**; set `0` to disable) and reloads
+the catalog without a restart, so a new movie or series appears on the home
+page within one refresh interval of being uploaded to DhakaFlix.
+
+- On startup, a refresh runs shortly after boot only if the catalog is older
+  than the interval. The bundled catalog is older than that, so expect one
+  crawl shortly after the first start; the site stays usable while it runs.
+  If that crawl fails, auto-retry on startup happens at most once an hour,
+  so restarting for testing does not hammer DhakaFlix. Use
+  **Refresh Catalog Now** to run it immediately, or set
+  `CATALOG_REFRESH_ON_START=1` to force a crawl on every start.
+- The crawl writes to a staging folder first. Only a fully successful crawl
+  replaces the live JSON; if DhakaFlix is unreachable, the crawl fails, or
+  it returns far fewer titles than the live catalog (a partial crawl), the
+  previous catalog keeps serving and the error is shown in
+  **Admin Panel → Dashboard**. Episode indexing runs with low concurrency
+  (3 parallel requests) and both crawlers stop early when a host looks
+  unreachable, so a refresh does not hammer the DhakaFlix servers.
+- **Admin Panel → Dashboard → Refresh Catalog Now** starts a crawl
+  immediately and shows its status; **Reload Catalog** only re-reads the
+  JSON files already on disk.
+- Docker Compose mounts `./data:/app/data`, so the refreshed catalog
+  survives container rebuilds. If that folder is empty on first start, it is
+  seeded from the catalog baked into the image. Keep the folder writable by
+  the container user.
+- The Docker image includes Python 3 for the crawler. Running outside Docker
+  (for example `npm start` in VS Code on Windows) needs Python 3 installed
+  and available as `python3` or `python` (or set `CATALOG_PYTHON` to its
+  path). The server probes both names with `--version`, so the Microsoft
+  Store `python3` stub on Windows does not block a working `python`.
+  Without Python, auto-refresh logs an error and the bundled catalog
+  keeps serving.
+
+Overall playlist URLs always generate from the currently loaded catalog, so they stay current after a catalog reload. A downloaded `.m3u` file is a snapshot; use the copied playlist URL for auto-updating access in VLC or an IPTV player.
+
+## Resource use and limits
+
+- No transcoding or browser-player pipeline.
+- Local playback bypasses this server.
+- Remote playback is a range-capable proxy; CPU/RAM use is low, outbound bandwidth is the main cost.
+- Docker log rotation is capped at 10 MB × 3 files.
+- Compose defaults cap the container at 1.5 CPUs and 768 MB RAM; adjust for your server if needed.
+
+## Development
+
+Requires Node.js 22.5 or newer for the built-in SQLite module.
+
+```bash
+npm start
+npm test
+```

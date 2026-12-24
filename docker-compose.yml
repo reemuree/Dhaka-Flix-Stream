@@ -1,0 +1,28 @@
+services:
+  dhaka-flix-hub:
+    build: .
+    container_name: dhaka-flix-hub
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      HOST: "0.0.0.0"
+      DB_PATH: "/app/db/app.db"
+      ADMIN_USERNAME: "${ADMIN_USERNAME:-admin}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
+      PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:-}"
+      TRUST_PROXY: "${TRUST_PROXY:-0}"
+      CATALOG_REFRESH_HOURS: "${CATALOG_REFRESH_HOURS:-6}"
+    volumes:
+      - ./db:/app/db
+      # Refreshed catalog JSON persists here; an empty folder is seeded
+      # from the catalog baked into the image on first start.
+      - ./data:/app/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    mem_limit: 768m
+    cpus: 1.5
