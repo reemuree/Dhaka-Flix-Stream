@@ -1,8 +1,8 @@
-# 🎬 DhakaFlix Hub (v3) — Stremio Addon & Web Media Portal
+# 🎬 DhakaFlix Hub  — Stremio Addon & Web Media Portal
 
 A self-hosted **Stremio Addon** and **Web Media Hub** built for DhakaFlix (BDIX), featuring an automated Python catalog indexer, SQLite (WAL) database, token-based user authentication, custom playlists, and a full Admin Dashboard.
 
-![Home Preview](screenshots/home-v4.png)
+
 
 ---
 
